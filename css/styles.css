@@ -4,7 +4,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg:         #F5F4F0;
+  --bg:         #000000;
   --surface:    #FFFFFF;
   --surface-2:  #F0EEE9;
   --border:     #E2DED7;
@@ -61,10 +61,7 @@ body {
 
 /* ── Header ── */
 .app-header { margin-bottom: 2.25rem; }
-.app-header h1 {
-  font-size: 26px; font-weight: 600; letter-spacing: -0.03em;
-  color: var(--text);
-}
+.app-header .app-logo { height: 44px; width: 44px; display: block; }
 .app-header p { font-size: 14px; color: var(--text-muted); margin-top: 5px; }
 
 /* ── Cards ── */

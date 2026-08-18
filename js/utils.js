@@ -88,13 +88,15 @@ function buildDayActivity(exercises) {
   return map;
 }
 
-// Average daily calories/protein/carbs/fat over the trailing N days (today
-// back through today-(N-1)), counting days with no entries as zero — this is
-// a calendar-week average, not an average-only-over-days-you-logged number.
+// Average daily calories/protein/carbs/fat over the trailing N complete days,
+// excluding today (today's log is still in progress, so it's not a complete
+// day) — the window is today-N through today-1, counting days with no
+// entries as zero. Not an average-only-over-days-you-logged number.
 function trailingMacroAverage(rows, days = 7) {
-  const cutoff = daysAgoISO(days - 1);
+  const today = todayISO();
+  const cutoff = daysAgoISO(days);
   const totals = rows
-    .filter(r => r.logged_at >= cutoff)
+    .filter(r => r.logged_at >= cutoff && r.logged_at < today)
     .reduce((acc, r) => ({
       calories: acc.calories + Number(r.calories || 0),
       protein_g: acc.protein_g + Number(r.protein_g || 0),
