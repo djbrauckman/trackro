@@ -408,8 +408,22 @@ async function loadMacroData() {
 
   renderTodayProgress(recent, targets);
   renderCalorieChart(recent, targets, exercises || []);
+  renderMacroAverages(recent);
   renderMacroGramChart(recent, targets);
   renderMacroHistory(recent);
+}
+
+function renderMacroAverages(rows) {
+  const avg = trailingMacroAverage(rows, 7);
+  const tiles = [
+    ['Calories', Math.round(avg.calories)],
+    ['Protein', `${round1(avg.protein_g)}g`],
+    ['Carbs', `${round1(avg.carbs_g)}g`],
+    ['Fat', `${round1(avg.fat_g)}g`],
+  ];
+  document.getElementById('mMacroAvg').innerHTML = tiles.map(([label, value]) => `
+    <div class="stat-chip"><span>${value}</span>${label}</div>
+  `).join('');
 }
 
 function renderTodayProgress(rows, targets) {

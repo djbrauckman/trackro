@@ -56,8 +56,22 @@ async function loadDashboard() {
   renderWeightChart(weights || []);
   renderTodayMacros(macros || [], targets);
   renderCalorieChart(macros || [], targets, exercises || []);
+  renderMacroAverages(macros || []);
   renderMacroGramChart(macros || [], targets);
   renderExerciseCounts(exercises || []);
+}
+
+function renderMacroAverages(rows) {
+  const avg = trailingMacroAverage(rows, 7);
+  const tiles = [
+    ['Calories', Math.round(avg.calories)],
+    ['Protein', `${round1(avg.protein_g)}g`],
+    ['Carbs', `${round1(avg.carbs_g)}g`],
+    ['Fat', `${round1(avg.fat_g)}g`],
+  ];
+  document.getElementById('dMacroAvg').innerHTML = tiles.map(([label, value]) => `
+    <div class="stat-chip"><span>${value}</span>${label}</div>
+  `).join('');
 }
 
 function renderStats(weights, exercises, macros, targets) {

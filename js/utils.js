@@ -87,3 +87,25 @@ function buildDayActivity(exercises) {
   });
   return map;
 }
+
+// Average daily calories/protein/carbs/fat over the trailing N days (today
+// back through today-(N-1)), counting days with no entries as zero — this is
+// a calendar-week average, not an average-only-over-days-you-logged number.
+function trailingMacroAverage(rows, days = 7) {
+  const cutoff = daysAgoISO(days - 1);
+  const totals = rows
+    .filter(r => r.logged_at >= cutoff)
+    .reduce((acc, r) => ({
+      calories: acc.calories + Number(r.calories || 0),
+      protein_g: acc.protein_g + Number(r.protein_g || 0),
+      carbs_g: acc.carbs_g + Number(r.carbs_g || 0),
+      fat_g: acc.fat_g + Number(r.fat_g || 0),
+    }), { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 });
+
+  return {
+    calories: totals.calories / days,
+    protein_g: totals.protein_g / days,
+    carbs_g: totals.carbs_g / days,
+    fat_g: totals.fat_g / days,
+  };
+}
