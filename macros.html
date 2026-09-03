@@ -72,22 +72,10 @@
     </div>
 
     <div class="card">
-      <h2>Calorie trend (last 30 days)</h2>
-      <div class="chart-wrap">
-        <canvas id="mChart"></canvas>
-      </div>
-      <div class="empty-note">"R" = cardio (run) day · "L" = lift/core day</div>
-    </div>
-
-    <div class="card">
-      <h2>Macro trend (last 30 days)</h2>
-      <div class="chart-wrap">
-        <canvas id="mMacroChart"></canvas>
-      </div>
-    </div>
-
-    <div class="card">
       <h2>History</h2>
+      <div style="margin-bottom:16px">
+        <input type="text" id="mHistorySearch" placeholder="Search food history (e.g. ckn for chicken)..." />
+      </div>
       <div id="mHistory"><div class="empty-note">Loading...</div></div>
     </div>
 
@@ -134,7 +122,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script src="js/config.js"></script>
 <script src="js/supabaseClient.js"></script>
 <script src="js/utils.js"></script>

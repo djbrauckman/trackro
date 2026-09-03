@@ -3,6 +3,9 @@
  * Logic for weight.html: log entries, render trend chart + history table.
  */
 let wChartInstance = null;
+let weightRows = [];
+let weightHistoryExpanded = false;
+const WEIGHT_HISTORY_PAGE_SIZE = 10;
 
 document.addEventListener('DOMContentLoaded', () => {
   initNav('weight');
@@ -10,6 +13,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('wSubmit').addEventListener('click', submitWeight);
   loadWeightData();
 });
+
+function toggleWeightHistory() {
+  weightHistoryExpanded = !weightHistoryExpanded;
+  renderWeightHistory(weightRows);
+}
 
 async function submitWeight() {
   const errorEl = document.getElementById('wError');
@@ -56,6 +64,8 @@ async function loadWeightData() {
     return;
   }
 
+  weightRows = data;
+
   renderWeightChart(data);
   renderWeightHistory(data);
 }
@@ -97,7 +107,9 @@ function renderWeightHistory(rows) {
     return;
   }
 
-  const rowsHtml = rows.slice(0, 20).map(r => `
+  const visibleRows = weightHistoryExpanded ? rows : rows.slice(0, WEIGHT_HISTORY_PAGE_SIZE);
+
+  const rowsHtml = visibleRows.map(r => `
     <tr>
       <td>${formatDateShort(r.logged_at)}</td>
       <td>${r.weight_lbs}</td>
@@ -106,10 +118,19 @@ function renderWeightHistory(rows) {
     </tr>
   `).join('');
 
+  const toggleHtml = rows.length > WEIGHT_HISTORY_PAGE_SIZE
+    ? `<div class="btn-row" style="margin-top:12px">
+         <button class="btn-tiny" onclick="toggleWeightHistory()">
+           ${weightHistoryExpanded ? 'Show fewer' : `Show all ${rows.length}`}
+         </button>
+       </div>`
+    : '';
+
   historyEl.innerHTML = `
     <table class="history-table">
       <thead><tr><th>Date</th><th>Weight</th><th>Notes</th><th></th></tr></thead>
       <tbody>${rowsHtml}</tbody>
     </table>
+    ${toggleHtml}
   `;
 }

@@ -3,6 +3,19 @@
  * Small shared helpers used across the log/dashboard pages.
  */
 
+// Subsequence fuzzy match: every character of query must appear in text, in
+// order, but not necessarily contiguous (e.g. "ckn" matches "chicken").
+function fuzzyMatch(query, text) {
+  if (!query) return true;
+  query = query.toLowerCase();
+  text = (text || '').toLowerCase();
+  let qi = 0;
+  for (let i = 0; i < text.length && qi < query.length; i++) {
+    if (text[i] === query[qi]) qi++;
+  }
+  return qi === query.length;
+}
+
 function todayISO() {
   return new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
 }

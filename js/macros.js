@@ -1,30 +1,15 @@
 /**
  * macros.js
  * Logic for macros.html: log entries, today-vs-target progress bars,
- * calorie trend chart, history table.
+ * 7-day averages, history search, common foods dictionary.
+ * Calorie/macro trend charts live on the dashboard only (index.html).
  */
-let mChartInstance = null;
-let mMacroChartInstance = null;
 let commonFoods = [];
 let macroRows = [];
 let editingMacroId = null;
 let macroHistoryExpanded = false;
 let commonFoodsExpanded = false;
-
-const TARGET_LINE_COLOR = '#7A7672';
-function targetLineDataset(label, count, value, hidden) {
-  return {
-    label,
-    data: Array(count).fill(value),
-    borderColor: TARGET_LINE_COLOR,
-    borderDash: [6, 4],
-    borderWidth: 1.5,
-    pointRadius: 0,
-    tension: 0,
-    fill: false,
-    hidden: !!hidden,
-  };
-}
+let macroSearchQuery = '';
 
 document.addEventListener('DOMContentLoaded', () => {
   initNav('macros');
@@ -46,6 +31,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
   document.getElementById('cfAdd').addEventListener('click', addCommonFood);
+  document.getElementById('mHistorySearch').addEventListener('input', (e) => {
+    macroSearchQuery = e.target.value.trim();
+    renderMacroHistory(macroRows);
+  });
 
   loadMacroData();
   loadCommonFoods();
@@ -385,17 +374,13 @@ async function deleteCommonFood(id) {
 }
 
 async function loadMacroData() {
-  const [{ data: targets }, { data: recent, error }, { data: exercises }] = await Promise.all([
+  const [{ data: targets }, { data: recent, error }] = await Promise.all([
     supabaseClient.from('goals').select('*').eq('id', 1).single(),
     supabaseClient
       .from('macro_entries')
       .select('*')
       .gte('logged_at', daysAgoISO(30))
       .order('logged_at', { ascending: false }),
-    supabaseClient
-      .from('exercise_entries')
-      .select('logged_at, category')
-      .gte('logged_at', daysAgoISO(30)),
   ]);
 
   const historyEl = document.getElementById('mHistory');
@@ -407,9 +392,7 @@ async function loadMacroData() {
   macroRows = recent;
 
   renderTodayProgress(recent, targets);
-  renderCalorieChart(recent, targets, exercises || []);
   renderMacroAverages(recent);
-  renderMacroGramChart(recent, targets);
   renderMacroHistory(recent);
 }
 
@@ -457,144 +440,6 @@ function renderTodayProgress(rows, targets) {
   }).join('') || '<div class="empty-note">Set targets on the Targets page.</div>';
 }
 
-function renderCalorieChart(rows, targets, exercises) {
-  const byDay = {};
-  rows.forEach(r => {
-    byDay[r.logged_at] = (byDay[r.logged_at] || 0) + Number(r.calories || 0);
-  });
-  const days = Object.keys(byDay).sort();
-  const labels = days.map(formatDateShort);
-  const values = days.map(d => byDay[d]);
-  const dayActivity = buildDayActivity(exercises);
-
-  const CARDIO_COLOR = '#1B5EAB';
-  const STRENGTH_COLOR = '#0F7A6E';
-
-  const datasets = [
-    {
-      label: 'Calories',
-      data: values,
-      borderColor: '#A86300',
-      backgroundColor: 'rgba(168,99,0,0.1)',
-      tension: 0.25,
-      fill: true,
-      pointRadius: 2,
-    },
-    activityMarkerDataset(days, dayActivity, CARDIO_COLOR, STRENGTH_COLOR),
-  ];
-  const hasTarget = !!targets?.target_calories;
-  if (hasTarget) {
-    datasets.push(targetLineDataset('Target', days.length, targets.target_calories));
-  }
-
-  const ctx = document.getElementById('mChart').getContext('2d');
-  if (mChartInstance) mChartInstance.destroy();
-  mChartInstance = new Chart(ctx, {
-    type: 'line',
-    data: { labels, datasets },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: hasTarget, labels: { boxWidth: 12, font: { size: 11 }, filter: (item) => item.text !== 'Activity' } },
-        tooltip: {
-          filter: (item) => item.datasetIndex !== 1,
-          callbacks: {
-            afterLabel: (item) => {
-              if (item.datasetIndex !== 0) return '';
-              const activity = dayActivity[days[item.dataIndex]];
-              if (activity?.cardio) return 'Cardio day';
-              if (activity?.strength) return 'Lift/core day';
-              return '';
-            },
-          },
-        },
-      },
-      scales: {
-        y: { beginAtZero: true, ticks: { font: { size: 11 } } },
-        yActivity: { display: false, min: -0.2, max: 1 },
-        x: { ticks: { font: { size: 10 } } },
-      },
-    },
-  });
-}
-
-// A row of small "R"/"L" letter markers pinned to the bottom of the chart
-// (via a hidden secondary axis) instead of replacing the calorie line's own
-// points — keeps the actual data line uncluttered.
-function activityMarkerDataset(days, dayActivity, cardioColor, strengthColor) {
-  return {
-    label: 'Activity',
-    yAxisID: 'yActivity',
-    data: days.map(() => 0),
-    showLine: false,
-    pointStyle: (pctx) => {
-      const activity = dayActivity[days[pctx.dataIndex]];
-      if (activity?.cardio) return letterIconCanvas('R', cardioColor);
-      if (activity?.strength) return letterIconCanvas('L', strengthColor);
-      return 'circle';
-    },
-    pointRadius: (pctx) => {
-      const activity = dayActivity[days[pctx.dataIndex]];
-      return (activity?.cardio || activity?.strength) ? 7 : 0;
-    },
-    pointHoverRadius: (pctx) => {
-      const activity = dayActivity[days[pctx.dataIndex]];
-      return (activity?.cardio || activity?.strength) ? 8 : 0;
-    },
-  };
-}
-
-function renderMacroGramChart(rows, targets) {
-  const byDay = {};
-  rows.forEach(r => {
-    if (!byDay[r.logged_at]) byDay[r.logged_at] = { protein_g: 0, carbs_g: 0, fat_g: 0 };
-    byDay[r.logged_at].protein_g += Number(r.protein_g || 0);
-    byDay[r.logged_at].carbs_g += Number(r.carbs_g || 0);
-    byDay[r.logged_at].fat_g += Number(r.fat_g || 0);
-  });
-  const days = Object.keys(byDay).sort();
-  const labels = days.map(formatDateShort);
-
-  const series = [
-    ['Protein (g)', 'protein_g', '#0F7A6E', 'target_protein_g'],
-    ['Carbs (g)', 'carbs_g', '#1B5EAB', 'target_carbs_g'],
-    ['Fat (g)', 'fat_g', '#A86300', 'target_fat_g'],
-  ];
-
-  const datasets = [];
-  series.forEach(([label, key, color, targetKey]) => {
-    datasets.push({
-      label,
-      data: days.map(d => byDay[d][key]),
-      borderColor: color,
-      backgroundColor: 'transparent',
-      tension: 0.25,
-      pointRadius: 2,
-    });
-    // Target lines start hidden (toggle via legend) — 6 lines at once was too busy.
-    if (targets?.[targetKey]) {
-      datasets.push(targetLineDataset(`${label} target`, days.length, targets[targetKey], true));
-    }
-  });
-
-  const ctx = document.getElementById('mMacroChart').getContext('2d');
-  if (mMacroChartInstance) mMacroChartInstance.destroy();
-  mMacroChartInstance = new Chart(ctx, {
-    type: 'line',
-    data: { labels, datasets },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } },
-      scales: {
-        y: { beginAtZero: true, ticks: { font: { size: 11 } } },
-        x: { ticks: { font: { size: 10 } } },
-      },
-    },
-  });
-}
-
 const MACRO_DAYS_PAGE_SIZE = 7;
 let openMacroDays = new Set();
 
@@ -613,6 +458,11 @@ function renderMacroHistory(rows) {
   const historyEl = document.getElementById('mHistory');
   if (!rows.length) {
     historyEl.innerHTML = '<div class="empty-note">No entries yet.</div>';
+    return;
+  }
+
+  if (macroSearchQuery) {
+    renderMacroSearchResults(rows, macroSearchQuery);
     return;
   }
 
@@ -669,4 +519,42 @@ function renderMacroHistory(rows) {
     : '';
 
   historyEl.innerHTML = dayHtml + toggleHtml;
+}
+
+// Flat (not day-grouped) results across all loaded history, for quickly
+// finding and copying a past entry regardless of which day it was on.
+function renderMacroSearchResults(rows, query) {
+  const historyEl = document.getElementById('mHistory');
+  const matches = rows
+    .filter(r => fuzzyMatch(query, r.food_name) || fuzzyMatch(query, r.meal_name))
+    .sort((a, b) => b.logged_at.localeCompare(a.logged_at));
+
+  if (!matches.length) {
+    historyEl.innerHTML = '<div class="empty-note">No matches.</div>';
+    return;
+  }
+
+  const rowsHtml = matches.slice(0, 50).map(r => `
+    <tr>
+      <td>${formatDateShort(r.logged_at)}</td>
+      <td>${escapeHtml(r.meal_name)}</td>
+      <td>${escapeHtml(r.food_name)}</td>
+      <td>${r.calories} cal · ${r.protein_g}p / ${r.carbs_g}c / ${r.fat_g}f</td>
+      <td>
+        <div class="row-actions">
+          <button class="icon-btn" title="Add to common foods" onclick="addHistoryToCommonFoods('${r.id}')">${ICON_PLUS}</button>
+          <button class="icon-btn" title="Copy as new entry" onclick="copyMacro('${r.id}')">${ICON_COPY}</button>
+          <button class="icon-btn" title="Edit" onclick="editMacro('${r.id}')">${ICON_EDIT}</button>
+          <button class="icon-btn icon-btn-danger" title="Delete" onclick="deleteMacro('${r.id}')">${ICON_TRASH}</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  historyEl.innerHTML = `
+    <table class="history-table">
+      <thead><tr><th>Date</th><th>Meal</th><th>Food</th><th>Macros</th><th></th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  `;
 }
