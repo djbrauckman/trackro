@@ -325,6 +325,31 @@ table.history-table tr:last-child td { border-bottom: none; }
 }
 .lock-error { font-size: 12px; color: var(--red); margin-top: 8px; min-height: 16px; }
 
+/* ── Recipes ── */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span {
+  display: inline-block; padding: 7px 14px; cursor: pointer; user-select: none;
+  border: 1px solid var(--border-mid); border-radius: 999px;
+  font-size: 13px; transition: background 0.15s, border-color 0.15s;
+}
+.chip span:hover { background: var(--surface-2); }
+.chip input:checked + span { background: var(--teal); border-color: var(--teal); color: #fff; }
+.chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(15,122,110,0.3); }
+.chip { position: relative; }
+.check-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; }
+.btn-primary:disabled, .btn-secondary:disabled { opacity: 0.5; cursor: default; }
+.recipe-list + .recipe-list { margin-top: 16px; }
+.recipe-list > summary, .recipe > summary { cursor: pointer; }
+.recipe-list > summary { display: list-item; }
+.recipe { border-bottom: 1px solid var(--border); padding: 12px 0; font-size: 13px; }
+.recipe:last-child { border-bottom: none; }
+.recipe > summary { font-weight: 500; font-size: 14px; }
+.recipe > summary .cell-note { font-weight: 400; }
+.recipe p { margin: 10px 0; }
+.recipe ul, .recipe ol { padding-left: 20px; margin-bottom: 14px; }
+.recipe li { margin-bottom: 4px; }
+
 /* ── Dividers ── */
 hr { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
 .empty-note { font-size: 13px; color: var(--text-faint); padding: 8px 0; }

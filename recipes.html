@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trackro · Recipes</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="icons/favicon-16.png" sizes="16x16" type="image/png" />
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0F7A6E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Trackro" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<div class="container">
+
+  <div id="app-content" style="display:none">
+    <header class="app-header">
+      <img src="icons/icon-192.png" alt="Trackro" class="app-logo" />
+    </header>
+
+    <nav id="main-nav" style="display:flex; gap:6px; margin-bottom:2rem; flex-wrap:wrap;"></nav>
+
+    <div class="card">
+      <h2>Restrictions</h2>
+      <div class="chips" id="rRestrictions"></div>
+      <div style="margin-top:16px">
+        <div class="label">For recipes that contain these</div>
+        <select id="rMode" aria-label="For recipes that contain these">
+          <option value="omit">Leave them out</option>
+          <option value="alternatives">Offer them with safe alternatives</option>
+        </select>
+      </div>
+      <div class="empty-note" style="color: var(--text)">Recipes are AI-generated. If you have an allergy, always check ingredients and labels yourself.</div>
+    </div>
+
+    <div class="card">
+      <h2>Proteins</h2>
+      <div class="chips" id="rProteins"></div>
+      <div class="empty-note">Recipes draw from the ones you select. Select none for no preference.</div>
+    </div>
+
+    <div class="card">
+      <h2>Nutrition</h2>
+      <div class="chips" id="rNutrition"></div>
+    </div>
+
+    <div class="card">
+      <h2>Special instructions</h2>
+      <textarea id="rInstructions" rows="3" maxlength="1000" aria-label="Special instructions" placeholder="e.g. Asian-inspired this week, and I'm tired of chicken"></textarea>
+      <div class="empty-note">Used for every list, including scheduled ones, until you clear it.</div>
+    </div>
+
+    <div class="card">
+      <h2>Email schedule</h2>
+      <div class="label">Send a new list on</div>
+      <div class="chips" id="rDays"></div>
+      <div class="empty-note">Arrives in the morning, between 7 and 9 am Central. Select no days to turn this off.</div>
+      <div class="label" style="margin-top:8px">Additional emails (optional)</div>
+      <input type="text" id="rEmails" inputmode="email" autocapitalize="none" autocomplete="off" aria-label="Additional emails" placeholder="name@example.com, other@example.com" />
+      <div class="empty-note">Always sent to <span id="rUserEmail"></span>. Add up to 5 more, separated by commas.</div>
+    </div>
+
+    <div class="card">
+      <h2>Generate</h2>
+      <div class="label">Recipes per list</div>
+      <select id="rCount" aria-label="Recipes per list">
+        <option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+      </select>
+      <label class="check-row"><input type="checkbox" id="rEmailNow" /> Also email this list when I generate now</label>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="rGenerate" disabled>Generate now</button>
+        <button type="button" class="btn-secondary" id="rSave" disabled>Save settings</button>
+      </div>
+      <div class="lock-error" id="rError" role="alert"></div>
+      <div class="lock-error" id="rSuccess" role="status" style="color: var(--teal)"></div>
+    </div>
+
+    <div class="card">
+      <h2>Your recipes</h2>
+      <div id="rLists"><div class="empty-note">Loading...</div></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/recipes.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

@@ -4,12 +4,13 @@
  * offline/on a flaky connection. Supabase/CDN requests are left untouched —
  * this is not an offline-data cache, just an offline-shell cache.
  */
-const CACHE_NAME = 'trackro-shell-v4';
+const CACHE_NAME = 'trackro-shell-v5';
 const SHELL_FILES = [
   'index.html',
   'weight.html',
   'exercise.html',
   'macros.html',
+  'recipes.html',
   'goals.html',
   'css/styles.css',
   'js/config.js',
@@ -22,6 +23,7 @@ const SHELL_FILES = [
   'js/weight.js',
   'js/exercise.js',
   'js/macros.js',
+  'js/recipes.js',
   'js/goals.js',
   'manifest.json',
   'favicon.ico',
@@ -53,7 +55,7 @@ self.addEventListener('activate', (event) => {
 // Stale-while-revalidate for same-origin shell files only.
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
   event.respondWith(
     caches.match(event.request).then((cached) => {

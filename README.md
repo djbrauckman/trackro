@@ -65,6 +65,25 @@ npx vercel
 
 Any other static host (Netlify, GitHub Pages, Cloudflare Pages) works the same way as Option A, as long as you upload `js/config.js` alongside the rest of the files.
 
+## Recipes (optional)
+
+The Recipes page needs the app hosted on Vercel: two small functions in `api/` call Claude and send the email, and `vercel.json` runs the scheduled one daily at 13:00 UTC.
+
+1. Run [`supabase/add-recipes.sql`](supabase/add-recipes.sql) in the Supabase SQL editor.
+2. Add these in Vercel under **Settings → Environment Variables**, then redeploy. They are secrets: never put them in `js/config.js`.
+
+| Variable | Value |
+|---|---|
+| `SUPABASE_URL` | Already set if you deploy from GitHub |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API keys |
+| `ANTHROPIC_API_KEY` | From [platform.claude.com](https://platform.claude.com). Set a monthly spend limit there too |
+| `RECIPE_ALLOWED_EMAILS` | Comma-separated Trackro logins allowed to generate recipes |
+| `SMTP_USER` | Gmail address that sends the emails |
+| `SMTP_PASS` | A Gmail [app password](https://myaccount.google.com/apppasswords), not your normal password |
+| `CRON_SECRET` | A long random string of letters and numbers |
+
+Each user can generate 10 lists per 24 hours. To send through another provider, also set `SMTP_HOST` and `SMTP_PORT`.
+
 ## Install to your home screen
 
 Trackro is a PWA — on your phone, open the deployed site and use "Add to Home Screen" (iOS Safari) or the install prompt (Android Chrome) to get an app icon and a standalone window without browser chrome. `manifest.json` and `sw.js` (a minimal service worker that caches the static shell for offline/flaky-connection boot) are already wired up on every page.
@@ -75,4 +94,5 @@ Trackro is a PWA — on your phone, open the deployed site and use "Add to Home 
 - **Weight** (`weight.html`) — log body weight, see trend + history.
 - **Exercise** (`exercise.html`) — log workouts (cardio/lifting/core), see weekly session volume + history.
 - **Macros** (`macros.html`) — log food/macros per meal, see today vs targets + calorie trend + history.
+- **Recipes** (`recipes.html`) — set allergies, proteins, nutrition goals and notes, then generate recipes on demand or have them emailed on chosen days.
 - **Goals** (`goals.html`) — set target weight, daily intake targets used by the progress bars, and the milestone (title, dates, target miles) tracked by the dashboard wheel.
