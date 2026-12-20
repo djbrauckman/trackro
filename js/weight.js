@@ -7,7 +7,7 @@ let weightRows = [];
 let weightHistoryExpanded = false;
 const WEIGHT_HISTORY_PAGE_SIZE = 10;
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('trackro:signed-in', () => {
   initNav('weight');
   document.getElementById('wDate').value = todayISO();
   document.getElementById('wSubmit').addEventListener('click', submitWeight);

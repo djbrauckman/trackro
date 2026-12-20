@@ -9,7 +9,7 @@ let openExerciseSections = new Set();
 
 const CATEGORY_LABELS = { cardio: 'Cardio', lifting: 'Lift', core: 'Core' };
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('trackro:signed-in', () => {
   initNav('exercise');
   document.getElementById('eDate').value = todayISO();
   resetExerciseRows();

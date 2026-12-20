@@ -31,7 +31,7 @@ function targetLineDataset(label, count, value, hidden) {
   };
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('trackro:signed-in', () => {
   initNav('dashboard');
   loadDashboard();
   loadRunGoal();
@@ -49,7 +49,7 @@ async function loadDashboard() {
     supabaseClient.from('weight_entries').select('*').gte('logged_at', daysAgoISO(60)).order('logged_at', { ascending: true }),
     supabaseClient.from('exercise_entries').select('*').gte('logged_at', daysAgoISO(60)).order('logged_at', { ascending: true }),
     supabaseClient.from('macro_entries').select('*').gte('logged_at', daysAgoISO(30)).order('logged_at', { ascending: true }),
-    supabaseClient.from('goals').select('*').eq('id', 1).single(),
+    supabaseClient.from('goals').select('*').maybeSingle(),
   ]);
 
   renderStats(weights || [], exercises || [], macros || [], targets);

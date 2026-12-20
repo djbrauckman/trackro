@@ -11,7 +11,7 @@ let macroHistoryExpanded = false;
 let commonFoodsExpanded = false;
 let macroSearchQuery = '';
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('trackro:signed-in', () => {
   initNav('macros');
   document.getElementById('mDate').value = todayISO();
   resetIngredientRows();
@@ -259,7 +259,7 @@ async function addHistoryToCommonFoods(id) {
     protein_g: r.protein_g,
     carbs_g: r.carbs_g,
     fat_g: r.fat_g,
-  }, { onConflict: 'name' });
+  }, { onConflict: 'user_id,name' });
 
   if (error) {
     document.getElementById('mError').textContent = error.message;
@@ -356,7 +356,7 @@ async function addCommonFood() {
     fat_g: numOrZero('cfFat'),
   };
 
-  const { error } = await supabaseClient.from('common_foods').upsert(entry, { onConflict: 'name' });
+  const { error } = await supabaseClient.from('common_foods').upsert(entry, { onConflict: 'user_id,name' });
   if (error) {
     errorEl.textContent = error.message;
     return;
@@ -375,7 +375,7 @@ async function deleteCommonFood(id) {
 
 async function loadMacroData() {
   const [{ data: targets }, { data: recent, error }] = await Promise.all([
-    supabaseClient.from('goals').select('*').eq('id', 1).single(),
+    supabaseClient.from('goals').select('*').maybeSingle(),
     supabaseClient
       .from('macro_entries')
       .select('*')

@@ -1,6 +1,6 @@
 # Trackro
 
-A personal weight, exercise, and macro tracker with dashboards. Plain HTML/CSS/JS, no build step — open the files directly or serve them statically. Data lives in Supabase (Postgres) so it syncs between your phone and laptop.
+A weight, exercise, and macro tracker with dashboards. Each person signs in with their own account and sees only their own data. Plain HTML/CSS/JS, no build step — open the files directly or serve them statically. Data lives in Supabase (Postgres) so it syncs between your phone and laptop.
 
 ## 1. Create a Supabase project
 
@@ -15,12 +15,22 @@ Copy [`js/config.example.js`](js/config.example.js) to `js/config.js` (gitignore
 ```js
 const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
 const SUPABASE_ANON_KEY = 'YOUR-ANON-KEY';
-const APP_PASSCODE = 'pick-something-only-you-know';
 ```
 
-**This repo's RLS policies are fully open** (`using (true)` on every table — see `supabase/schema.sql`), so unlike a typical Supabase setup, the anon key here is a de facto master key: anyone who has it can read/write all your data, not just their own row. `js/config.js` is gitignored for exactly this reason — don't commit your real values or hand the file out. If you want real per-user protection later, the natural upgrade is Supabase Auth + RLS policies scoped to a user id.
+The anon key ships to every visitor's browser, which is normal for Supabase. What protects the data is Supabase Auth plus the row level security policies in [`supabase/schema.sql`](supabase/schema.sql): each signed-in user can only read and write their own rows, and signed-out requests get nothing. Never put the `service_role` key in this file, because it bypasses those policies.
 
-The passcode gate on top of this is just a convenience lock (keeps a stray visitor from poking around the UI) — it doesn't stop someone who reads the page source and calls Supabase directly with the anon key.
+### Accounts
+
+- In Supabase, go to **Authentication → URL Configuration**. Set **Site URL** to your deployed address and add each page you use to **Redirect URLs** (e.g. `https://your-app.vercel.app/**` and `http://localhost:3000/**`). Confirmation and password reset emails link there.
+- Anyone with the app's URL can create an account. They can't see your data, but if you'd rather keep signups closed, turn off new user signups in the Authentication settings and add people from **Authentication → Users**.
+
+### Upgrading from the passcode version
+
+1. Export a backup of your tables.
+2. In **Authentication → Users**, add a user for yourself with **Auto Confirm User** ticked.
+3. Put that email in [`supabase/add-user-accounts.sql`](supabase/add-user-accounts.sql) and run it in the SQL editor. It assigns all existing data to that account.
+4. Deploy the new code straight away: the old version can't read the data once the script has run.
+5. Remove `APP_PASSCODE` from `js/config.js` and your Vercel environment variables. It's no longer used.
 
 ## 3. Run it locally
 
@@ -49,7 +59,7 @@ npx vercel
 1. In the Vercel project settings, set **Framework Preset** to "Other".
 2. Set **Build Command** to `node scripts/generate-config.js`.
 3. Set **Output Directory** to `.` (repo root).
-4. Under **Environment Variables**, add `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `APP_PASSCODE` with your real values.
+4. Under **Environment Variables**, add `SUPABASE_URL` and `SUPABASE_ANON_KEY` with your real values.
 
 Any other static host (Netlify, GitHub Pages, Cloudflare Pages) works the same way as Option A, as long as you upload `js/config.js` alongside the rest of the files.
 

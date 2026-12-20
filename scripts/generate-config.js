@@ -1,12 +1,12 @@
 /**
  * generate-config.js
  * Runs as the Vercel build command. Writes js/config.js from env vars so the
- * real Supabase URL/key/passcode never has to live in the (public) git repo.
+ * Supabase URL/key don't have to live in the git repo.
  */
 const fs = require('fs');
 const path = require('path');
 
-const required = ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'APP_PASSCODE'];
+const required = ['SUPABASE_URL', 'SUPABASE_ANON_KEY'];
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) {
   console.error(`Missing required env var(s): ${missing.join(', ')}`);
@@ -19,7 +19,6 @@ const content = `/**
  */
 const SUPABASE_URL = ${JSON.stringify(process.env.SUPABASE_URL)};
 const SUPABASE_ANON_KEY = ${JSON.stringify(process.env.SUPABASE_ANON_KEY)};
-const APP_PASSCODE = ${JSON.stringify(process.env.APP_PASSCODE)};
 `;
 
 fs.writeFileSync(path.join(__dirname, '..', 'js', 'config.js'), content);
