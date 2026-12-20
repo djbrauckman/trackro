@@ -32,6 +32,8 @@ The anon key ships to every visitor's browser, which is normal for Supabase. Wha
 4. Deploy the new code straight away: the old version can't read the data once the script has run.
 5. Remove `APP_PASSCODE` from `js/config.js` and your Vercel environment variables. It's no longer used.
 
+If your database was set up before milestones existed, also run [`supabase/add-milestones.sql`](supabase/add-milestones.sql).
+
 ## 3. Run it locally
 
 Any static file server works, e.g.:
@@ -73,4 +75,4 @@ Trackro is a PWA — on your phone, open the deployed site and use "Add to Home 
 - **Weight** (`weight.html`) — log body weight, see trend + history.
 - **Exercise** (`exercise.html`) — log workouts (cardio/lifting/core), see weekly session volume + history.
 - **Macros** (`macros.html`) — log food/macros per meal, see today vs targets + calorie trend + history.
-- **Goals** (`goals.html`) — set target weight and daily macro targets used by the progress bars.
+- **Goals** (`goals.html`) — set target weight, daily intake targets used by the progress bars, and the milestone (title, dates, target miles) tracked by the dashboard wheel.

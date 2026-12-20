@@ -31,15 +31,18 @@
     <div class="stat-bar" id="dStats"></div>
 
     <div class="card">
-      <h2>Running Goal (Aug 1 – Dec 31, 2026)</h2>
-      <div class="progress-wheel-wrap">
-        <canvas id="dRunGoalChart"></canvas>
-        <div class="progress-wheel-center">
-          <div class="progress-wheel-value" id="dRunGoalMiles">–</div>
-          <div class="progress-wheel-label" id="dRunGoalPct">–</div>
+      <h2 id="dMilestoneTitle">Milestone</h2>
+      <div class="empty-note" id="dMilestoneEmpty" style="display:none">No milestone yet. <a href="goals.html">Set one on the Targets page</a>.</div>
+      <div id="dMilestoneBody">
+        <div class="progress-wheel-wrap">
+          <canvas id="dMilestoneChart"></canvas>
+          <div class="progress-wheel-center">
+            <div class="progress-wheel-value" id="dMilestoneMiles">–</div>
+            <div class="progress-wheel-label" id="dMilestonePct">–</div>
+          </div>
         </div>
+        <div class="stat-bar" id="dMilestoneStats"></div>
       </div>
-      <div class="stat-bar" id="dRunGoalStats"></div>
     </div>
 
     <div class="card">

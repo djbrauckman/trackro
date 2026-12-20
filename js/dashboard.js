@@ -6,15 +6,9 @@
 let dWeightChartInstance = null;
 let dCalorieChartInstance = null;
 let dMacroChartInstance = null;
-let dRunGoalChartInstance = null;
+let dMilestoneChartInstance = null;
 const EXERCISE_CATEGORIES = ['cardio', 'lifting', 'core'];
 const CATEGORY_LABELS = { cardio: 'Cardio', lifting: 'Lift', core: 'Core' };
-
-// Personal running goal — edit these to change the goal/window/weekly pace.
-const RUN_GOAL_START = '2026-08-01';
-const RUN_GOAL_END = '2026-12-31';
-const RUN_GOAL_MILES = 236;
-const RUN_GOAL_WEEKLY_TARGET = 12;
 
 const TARGET_LINE_COLOR = '#7A7672';
 function targetLineDataset(label, count, value, hidden) {
@@ -34,7 +28,6 @@ function targetLineDataset(label, count, value, hidden) {
 document.addEventListener('trackro:signed-in', () => {
   initNav('dashboard');
   loadDashboard();
-  loadRunGoal();
 });
 
 function weekStartISO(isoDate) {
@@ -45,13 +38,14 @@ function weekStartISO(isoDate) {
 }
 
 async function loadDashboard() {
-  const [{ data: weights }, { data: exercises }, { data: macros }, { data: targets }] = await Promise.all([
+  const [{ data: weights }, { data: exercises }, { data: macros }, { data: targets, error: targetsError }] = await Promise.all([
     supabaseClient.from('weight_entries').select('*').gte('logged_at', daysAgoISO(60)).order('logged_at', { ascending: true }),
     supabaseClient.from('exercise_entries').select('*').gte('logged_at', daysAgoISO(60)).order('logged_at', { ascending: true }),
     supabaseClient.from('macro_entries').select('*').gte('logged_at', daysAgoISO(30)).order('logged_at', { ascending: true }),
     supabaseClient.from('goals').select('*').maybeSingle(),
   ]);
 
+  if (!targetsError) loadMilestone(targets);
   renderStats(weights || [], exercises || [], macros || [], targets);
   renderWeightChart(weights || []);
   renderTodayMacros(macros || [], targets);
@@ -317,30 +311,54 @@ function renderExerciseCounts(rows) {
   `).join('');
 }
 
-async function loadRunGoal() {
+// Progress wheel for the milestone set on the Targets page. Counts cardio
+// miles logged between its start and end dates.
+async function loadMilestone(targets) {
+  const hasMilestone = !!(targets?.milestone_start && targets.milestone_end && targets.milestone_target_mi);
+  document.getElementById('dMilestoneEmpty').style.display = hasMilestone ? 'none' : '';
+  document.getElementById('dMilestoneBody').style.display = hasMilestone ? '' : 'none';
+  if (!hasMilestone) return;
+
+  const milestone = {
+    title: targets.milestone_title || 'Milestone',
+    start: targets.milestone_start,
+    end: targets.milestone_end,
+    miles: Number(targets.milestone_target_mi),
+  };
+  document.getElementById('dMilestoneTitle').textContent =
+    `${milestone.title} (${formatDateRange(milestone.start, milestone.end)})`;
+
   const { data: runs, error } = await supabaseClient
     .from('exercise_entries')
     .select('logged_at, distance_mi')
     .eq('category', 'cardio')
-    .gte('logged_at', RUN_GOAL_START)
-    .lte('logged_at', RUN_GOAL_END);
+    .gte('logged_at', milestone.start)
+    .lte('logged_at', milestone.end);
 
   if (error) return;
 
-  renderRunGoal(runs || []);
+  renderMilestone(milestone, runs || []);
 }
 
-function renderRunGoal(runs) {
+// "Aug 1 – Dec 31, 2026", or with both years when they differ.
+function formatDateRange(start, end) {
+  const startYear = start.slice(0, 4);
+  const endYear = end.slice(0, 4);
+  const from = formatDateShort(start) + (startYear === endYear ? '' : `, ${startYear}`);
+  return `${from} – ${formatDateShort(end)}, ${endYear}`;
+}
+
+function renderMilestone(milestone, runs) {
   const milesSoFar = runs.reduce((sum, r) => sum + Number(r.distance_mi || 0), 0);
-  const remaining = Math.max(RUN_GOAL_MILES - milesSoFar, 0);
-  const pct = Math.min(100, (milesSoFar / RUN_GOAL_MILES) * 100);
+  const remaining = Math.max(milestone.miles - milesSoFar, 0);
+  const pct = Math.min(100, (milesSoFar / milestone.miles) * 100);
 
-  document.getElementById('dRunGoalMiles').textContent = `${round1(milesSoFar)} mi`;
-  document.getElementById('dRunGoalPct').textContent = `${Math.round(pct)}% of ${RUN_GOAL_MILES} mi`;
+  document.getElementById('dMilestoneMiles').textContent = `${round1(milesSoFar)} mi`;
+  document.getElementById('dMilestonePct').textContent = `${Math.round(pct)}% of ${milestone.miles} mi`;
 
-  const ctx = document.getElementById('dRunGoalChart').getContext('2d');
-  if (dRunGoalChartInstance) dRunGoalChartInstance.destroy();
-  dRunGoalChartInstance = new Chart(ctx, {
+  const ctx = document.getElementById('dMilestoneChart').getContext('2d');
+  if (dMilestoneChartInstance) dMilestoneChartInstance.destroy();
+  dMilestoneChartInstance = new Chart(ctx, {
     type: 'doughnut',
     data: {
       datasets: [{
@@ -363,19 +381,24 @@ function renderRunGoal(runs) {
     .filter(r => r.logged_at >= weekStart && r.logged_at <= today)
     .reduce((sum, r) => sum + Number(r.distance_mi || 0), 0);
 
-  const endDate = new Date(RUN_GOAL_END + 'T00:00:00');
-  const now = new Date(today + 'T00:00:00');
-  const daysRemaining = Math.max(0, Math.ceil((endDate - now) / 86400000));
+  // Before the start date, measure from the start rather than from today.
+  const from = new Date((today > milestone.start ? today : milestone.start) + 'T00:00:00');
+  const endDate = new Date(milestone.end + 'T00:00:00');
+  const daysRemaining = Math.max(0, Math.round((endDate - from) / 86400000));
   const weeksRemaining = daysRemaining / 7;
-  const paceNeeded = remaining > 0 && weeksRemaining > 0 ? remaining / weeksRemaining : 0;
+
+  // With under a week left, the pace is simply the miles still to go.
+  let pace = `${round1(remaining / Math.max(weeksRemaining, 1))} mi/wk`;
+  if (remaining === 0) pace = 'Goal met';
+  else if (today > milestone.end) pace = 'Ended';
 
   const tiles = [
-    ['This week', `${round1(thisWeekMiles)} / ${RUN_GOAL_WEEKLY_TARGET} mi`],
-    ['Pace needed', remaining > 0 ? `${round1(paceNeeded)} mi/wk` : 'Goal met'],
+    ['This week', `${round1(thisWeekMiles)} mi`],
+    ['Pace needed', pace],
     ['Weeks left', `${Math.ceil(weeksRemaining)}`],
   ];
 
-  document.getElementById('dRunGoalStats').innerHTML = tiles.map(([label, value]) => `
+  document.getElementById('dMilestoneStats').innerHTML = tiles.map(([label, value]) => `
     <div class="stat-chip"><span>${value}</span>${label}</div>
   `).join('');
 }

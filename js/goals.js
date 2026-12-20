@@ -21,6 +21,10 @@ async function loadGoals() {
   document.getElementById('gProtein').value = data.target_protein_g ?? '';
   document.getElementById('gCarbs').value = data.target_carbs_g ?? '';
   document.getElementById('gFat').value = data.target_fat_g ?? '';
+  document.getElementById('gMilestoneTitle').value = data.milestone_title ?? '';
+  document.getElementById('gMilestoneStart').value = data.milestone_start ?? '';
+  document.getElementById('gMilestoneEnd').value = data.milestone_end ?? '';
+  document.getElementById('gMilestoneTarget').value = data.milestone_target_mi ?? '';
 }
 
 async function saveGoals() {
@@ -34,12 +38,36 @@ async function saveGoals() {
     return v === '' ? null : parseFloat(v);
   };
 
+  const milestone = {
+    milestone_title: document.getElementById('gMilestoneTitle').value.trim() || null,
+    milestone_start: document.getElementById('gMilestoneStart').value || null,
+    milestone_end: document.getElementById('gMilestoneEnd').value || null,
+    milestone_target_mi: numOrNull('gMilestoneTarget'),
+  };
+  // All four or none: clearing every field removes the milestone.
+  const values = Object.values(milestone);
+  if (values.some(v => v !== null)) {
+    if (values.some(v => v === null)) {
+      errorEl.textContent = 'Fill in every milestone field, or clear them all.';
+      return;
+    }
+    if (milestone.milestone_end < milestone.milestone_start) {
+      errorEl.textContent = 'The milestone end date must be on or after its start date.';
+      return;
+    }
+    if (milestone.milestone_target_mi <= 0) {
+      errorEl.textContent = 'The milestone target must be more than 0 miles.';
+      return;
+    }
+  }
+
   const { error } = await supabaseClient.from('goals').upsert({
     target_weight_lbs: numOrNull('gWeight'),
     target_calories: numOrNull('gCalories'),
     target_protein_g: numOrNull('gProtein'),
     target_carbs_g: numOrNull('gCarbs'),
     target_fat_g: numOrNull('gFat'),
+    ...milestone,
     updated_at: new Date().toISOString(),
   }, { onConflict: 'user_id' });
 

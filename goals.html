@@ -27,22 +27,23 @@
     <nav id="main-nav" style="display:flex; gap:6px; margin-bottom:2rem; flex-wrap:wrap;"></nav>
 
     <div class="card">
-      <h2>Targets</h2>
+      <div class="label">Target weight (lbs)</div>
+      <input type="number" id="gWeight" step="0.1" aria-label="Target weight (lbs)" />
+    </div>
+
+    <div class="card">
+      <h2>Intake</h2>
       <div class="input-row">
-        <div>
-          <div class="label">Target weight (lbs)</div>
-          <input type="number" id="gWeight" step="0.1" />
-        </div>
         <div>
           <div class="label">Target calories</div>
           <input type="number" id="gCalories" step="1" />
         </div>
-      </div>
-      <div class="input-row-3">
         <div>
           <div class="label">Target protein (g)</div>
           <input type="number" id="gProtein" step="1" />
         </div>
+      </div>
+      <div class="input-row" style="margin-bottom:0">
         <div>
           <div class="label">Target carbs (g)</div>
           <input type="number" id="gCarbs" step="1" />
@@ -52,12 +53,38 @@
           <input type="number" id="gFat" step="1" />
         </div>
       </div>
-      <div class="btn-row">
-        <button class="btn-primary" id="gSubmit">Save targets</button>
-      </div>
-      <div class="lock-error" id="gError"></div>
-      <div class="lock-error" id="gSuccess" style="color: var(--teal)"></div>
     </div>
+
+    <div class="card">
+      <h2>Milestones</h2>
+      <div class="input-row">
+        <div>
+          <div class="label">Goal title</div>
+          <input type="text" id="gMilestoneTitle" placeholder="e.g. Running goal" />
+        </div>
+        <div>
+          <div class="label">Target (miles)</div>
+          <input type="number" id="gMilestoneTarget" step="any" min="0" />
+        </div>
+      </div>
+      <div class="input-row">
+        <div>
+          <div class="label">Start date</div>
+          <input type="date" id="gMilestoneStart" />
+        </div>
+        <div>
+          <div class="label">End date</div>
+          <input type="date" id="gMilestoneEnd" />
+        </div>
+      </div>
+      <div class="empty-note">Counts miles from your cardio entries between these dates.</div>
+    </div>
+
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn-primary" id="gSubmit" style="background:var(--teal)">Save targets</button>
+    </div>
+    <div class="lock-error" id="gError" style="color: var(--red-border)"></div>
+    <div class="lock-error" id="gSuccess" style="color: #5CC9B8"></div>
   </div>
 
 </div>

@@ -86,6 +86,11 @@ create table if not exists goals (
   target_protein_g numeric,
   target_carbs_g numeric,
   target_fat_g numeric,
+  -- Distance goal shown on the dashboard wheel.
+  milestone_title text,
+  milestone_start date,
+  milestone_end date,
+  milestone_target_mi numeric,
   updated_at timestamptz not null default now()
 );
 
