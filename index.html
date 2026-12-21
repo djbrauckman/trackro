@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-<div class="container">
+<div class="container dashboard">
 
   <div id="app-content" style="display:none">
     <header class="app-header">
@@ -28,18 +28,24 @@
 
     <nav id="main-nav" style="display:flex; gap:6px; margin-bottom:2rem; flex-wrap:wrap;"></nav>
 
-    <div class="card">
-      <h2 id="dMilestoneTitle">Milestone</h2>
-      <div class="empty-note" id="dMilestoneEmpty" style="display:none">No milestone yet. <a href="goals.html">Set one on the Targets page</a>.</div>
-      <div id="dMilestoneBody">
-        <div class="progress-wheel-wrap">
-          <canvas id="dMilestoneChart"></canvas>
-          <div class="progress-wheel-center">
-            <div class="progress-wheel-value" id="dMilestoneMiles">–</div>
-            <div class="progress-wheel-label" id="dMilestonePct">–</div>
+    <div class="dash-row">
+      <div class="card">
+        <h2>Today vs targets</h2>
+        <div id="dMacros"><div class="empty-note">Loading...</div></div>
+      </div>
+      <div class="card">
+        <h2 id="dMilestoneTitle">Milestone</h2>
+        <div class="empty-note" id="dMilestoneEmpty" style="display:none">No milestone yet. <a href="goals.html">Set one on the Targets page</a>.</div>
+        <div id="dMilestoneBody">
+          <div class="progress-wheel-wrap">
+            <canvas id="dMilestoneChart"></canvas>
+            <div class="progress-wheel-center">
+              <div class="progress-wheel-value" id="dMilestoneMiles">–</div>
+              <div class="progress-wheel-label" id="dMilestonePct">–</div>
+            </div>
           </div>
+          <div class="stat-bar" id="dMilestoneStats"></div>
         </div>
-        <div class="stat-bar" id="dMilestoneStats"></div>
       </div>
     </div>
 
@@ -48,11 +54,6 @@
       <div class="chart-wrap">
         <canvas id="dWeightChart"></canvas>
       </div>
-    </div>
-
-    <div class="card">
-      <h2>Today vs macro targets</h2>
-      <div id="dMacros"><div class="empty-note">Loading...</div></div>
     </div>
 
     <div class="card">

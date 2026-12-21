@@ -100,3 +100,36 @@ function buildDayActivity(exercises) {
   });
   return map;
 }
+
+// Today's calories and macros against targets, as progress bars. The fill is
+// black below target, yellow from target up to 15% over, and red beyond that.
+const MACRO_OVER_LIMIT = 1.15;
+
+function renderMacroBars(elementId, rows, targets) {
+  const today = todayISO();
+  const totals = rows.filter(r => r.logged_at === today).reduce((acc, r) => ({
+    calories: acc.calories + Number(r.calories || 0),
+    protein_g: acc.protein_g + Number(r.protein_g || 0),
+    carbs_g: acc.carbs_g + Number(r.carbs_g || 0),
+    fat_g: acc.fat_g + Number(r.fat_g || 0),
+  }), { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 });
+
+  const bars = [
+    ['Calories', totals.calories, targets?.target_calories, ''],
+    ['Protein', totals.protein_g, targets?.target_protein_g, 'g'],
+    ['Carbs', totals.carbs_g, targets?.target_carbs_g, 'g'],
+    ['Fat', totals.fat_g, targets?.target_fat_g, 'g'],
+  ];
+
+  document.getElementById(elementId).innerHTML = bars.map(([label, value, target, unit]) => {
+    const ratio = target ? value / target : 0;
+    const level = ratio >= MACRO_OVER_LIMIT ? ' over' : ratio >= 1 ? ' at-target' : '';
+    const targetText = target ? ` / ${target}${unit}` : '';
+    return `
+      <div class="progress-row">
+        <div class="progress-label"><span>${label}</span><b>${round1(value)}${unit}${targetText}</b></div>
+        <div class="progress-track"><div class="progress-fill${level}" style="width:${Math.min(100, Math.round(ratio * 100))}%"></div></div>
+      </div>
+    `;
+  }).join('');
+}

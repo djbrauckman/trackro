@@ -391,39 +391,8 @@ async function loadMacroData() {
 
   macroRows = recent;
 
-  renderTodayProgress(recent, targets);
+  renderMacroBars('mToday', recent, targets);
   renderMacroHistory(recent);
-}
-
-function renderTodayProgress(rows, targets) {
-  const today = todayISO();
-  const todays = rows.filter(r => r.logged_at === today);
-  const totals = todays.reduce((acc, r) => ({
-    calories: acc.calories + Number(r.calories || 0),
-    protein_g: acc.protein_g + Number(r.protein_g || 0),
-    carbs_g: acc.carbs_g + Number(r.carbs_g || 0),
-    fat_g: acc.fat_g + Number(r.fat_g || 0),
-  }), { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 });
-
-  const bars = [
-    ['Calories', totals.calories, targets?.target_calories, ''],
-    ['Protein', totals.protein_g, targets?.target_protein_g, 'g'],
-    ['Carbs', totals.carbs_g, targets?.target_carbs_g, 'g'],
-    ['Fat', totals.fat_g, targets?.target_fat_g, 'g'],
-  ];
-
-  const el = document.getElementById('mToday');
-  el.innerHTML = bars.map(([label, value, target, unit]) => {
-    const pct = target ? Math.min(100, Math.round((value / target) * 100)) : 0;
-    const over = target && value > target;
-    const targetText = target ? ` / ${target}${unit}` : '';
-    return `
-      <div class="progress-row">
-        <div class="progress-label"><span>${label}</span><b>${round1(value)}${unit}${targetText}</b></div>
-        <div class="progress-track"><div class="progress-fill${over ? ' over' : ''}" style="width:${target ? pct : 0}%"></div></div>
-      </div>
-    `;
-  }).join('') || '<div class="empty-note">Set targets on the Targets page.</div>';
 }
 
 const MACRO_DAYS_PAGE_SIZE = 7;

@@ -182,8 +182,9 @@ input::placeholder, textarea::placeholder { color: var(--text-faint); }
   height: 8px; border-radius: 4px; background: var(--surface-2);
   border: 1px solid var(--border); overflow: hidden;
 }
-.progress-fill { height: 100%; background: var(--teal); border-radius: 4px; transition: width 0.2s; }
-.progress-fill.over { background: var(--amber); }
+.progress-fill { height: 100%; background: var(--text); border-radius: 4px; transition: width 0.2s, background 0.2s; }
+.progress-fill.at-target { background: #F5BE00; }
+.progress-fill.over { background: var(--red); }
 
 /* ── Repeatable rows (macro ingredients, exercise items) ── */
 .repeatable-row {
@@ -354,9 +355,22 @@ table.history-table tr:last-child td { border-bottom: none; }
 hr { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
 .empty-note { font-size: 13px; color: var(--text-faint); padding: 8px 0; }
 
+/* ── Dashboard: tighter cards, bars beside the milestone ── */
+.dashboard .card { padding: 1rem 1.25rem; margin-bottom: 0.75rem; }
+.dashboard .card h2 { font-size: 14px; margin-bottom: 0.6rem; }
+.dashboard .chart-wrap { height: 170px; }
+.dashboard .progress-wheel-wrap { width: 130px; height: 130px; margin: 0 auto 10px; }
+.dashboard .progress-wheel-value { font-size: 20px; }
+.dashboard .stat-bar { gap: 6px; margin-bottom: 0; }
+.dashboard .stat-chip { flex: 1; min-width: 0; padding: 6px 10px; font-size: 11px; }
+.dashboard .stat-chip span { font-size: 15px; }
+.dashboard .progress-row { margin-bottom: 10px; }
+.dash-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem; }
+.dash-row > .card { margin-bottom: 0; }
+
 /* ── Responsive ── */
 @media (max-width: 560px) {
-  .input-row, .input-row-3, .input-row-food { grid-template-columns: 1fr; }
+  .input-row, .input-row-3, .input-row-food, .dash-row { grid-template-columns: 1fr; }
   .card { padding: 1.25rem; }
   body { padding: 1.5rem 0.9rem 3rem; }
 }
