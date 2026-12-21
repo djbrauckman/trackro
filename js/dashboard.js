@@ -7,8 +7,6 @@ let dWeightChartInstance = null;
 let dCalorieChartInstance = null;
 let dMacroChartInstance = null;
 let dMilestoneChartInstance = null;
-const EXERCISE_CATEGORIES = ['cardio', 'lifting', 'core'];
-const CATEGORY_LABELS = { cardio: 'Cardio', lifting: 'Lift', core: 'Core' };
 
 const TARGET_LINE_COLOR = '#7A7672';
 function targetLineDataset(label, count, value, hidden) {
@@ -46,57 +44,10 @@ async function loadDashboard() {
   ]);
 
   if (!targetsError) loadMilestone(targets);
-  renderStats(weights || [], exercises || [], macros || [], targets);
   renderWeightChart(weights || []);
   renderTodayMacros(macros || [], targets);
   renderCalorieChart(macros || [], targets, exercises || []);
-  renderMacroAverages(macros || []);
   renderMacroGramChart(macros || [], targets);
-  renderExerciseCounts(exercises || []);
-}
-
-function renderMacroAverages(rows) {
-  const avg = trailingMacroAverage(rows, 7);
-  const tiles = [
-    ['Calories', Math.round(avg.calories)],
-    ['Protein', `${round1(avg.protein_g)}g`],
-    ['Carbs', `${round1(avg.carbs_g)}g`],
-    ['Fat', `${round1(avg.fat_g)}g`],
-  ];
-  document.getElementById('dMacroAvg').innerHTML = tiles.map(([label, value]) => `
-    <div class="stat-chip"><span>${value}</span>${label}</div>
-  `).join('');
-}
-
-function renderStats(weights, exercises, macros, targets) {
-  const latestWeight = weights.length ? weights[weights.length - 1].weight_lbs : null;
-  const monthAgoWeight = (() => {
-    const cutoff = daysAgoISO(30);
-    const candidates = weights.filter(w => w.logged_at <= cutoff);
-    return candidates.length ? candidates[candidates.length - 1].weight_lbs : null;
-  })();
-  const weightChange = (latestWeight !== null && monthAgoWeight !== null)
-    ? round1(latestWeight - monthAgoWeight)
-    : null;
-
-  const today = todayISO();
-  const todaysCalories = macros
-    .filter(m => m.logged_at === today)
-    .reduce((sum, m) => sum + Number(m.calories || 0), 0);
-
-  const weekStart = weekStartISO(today);
-  const sessionsThisWeek = exercises.filter(e => e.logged_at >= weekStart).length;
-
-  const tiles = [
-    ['Current weight', latestWeight !== null ? `${latestWeight} lbs` : '—'],
-    ['30-day change', weightChange !== null ? `${weightChange > 0 ? '+' : ''}${weightChange} lbs` : '—'],
-    ['Today\'s calories', targets?.target_calories ? `${todaysCalories} / ${targets.target_calories}` : `${todaysCalories}`],
-    ['Sessions this week', `${sessionsThisWeek}`],
-  ];
-
-  document.getElementById('dStats').innerHTML = tiles.map(([label, value]) => `
-    <div class="stat-chip"><span>${value}</span>${label}</div>
-  `).join('');
 }
 
 function renderWeightChart(rows) {
@@ -295,20 +246,6 @@ function renderMacroGramChart(rows, targets) {
       },
     },
   });
-}
-
-function renderExerciseCounts(rows) {
-  const counts = { cardio: 0, lifting: 0, core: 0 };
-  rows.forEach(r => {
-    if (counts[r.category] != null) counts[r.category]++;
-  });
-
-  const tiles = EXERCISE_CATEGORIES.map(cat => [CATEGORY_LABELS[cat], counts[cat]]);
-  tiles.push(['Total', rows.length]);
-
-  document.getElementById('dExerciseCounts').innerHTML = tiles.map(([label, value]) => `
-    <div class="stat-chip"><span>${value}</span>${label}</div>
-  `).join('');
 }
 
 // Progress wheel for the milestone set on the Targets page. Counts cardio

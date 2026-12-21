@@ -1,6 +1,6 @@
 /**
  * exercise.js
- * Logic for exercise.html: log entries, render type-count tiles + history table.
+ * Logic for exercise.html: log entries, render history table.
  */
 let editingExerciseId = null;
 let exerciseRows = [];
@@ -324,24 +324,7 @@ async function loadExerciseData() {
     (exerciseItemsByEntry[it.exercise_entry_id] = exerciseItemsByEntry[it.exercise_entry_id] || []).push(it);
   });
 
-  renderExerciseCounts(entries);
   renderExerciseHistory(entries);
-}
-
-const EXERCISE_CATEGORIES = ['cardio', 'lifting', 'core'];
-
-function renderExerciseCounts(rows) {
-  const counts = { cardio: 0, lifting: 0, core: 0 };
-  rows.forEach(r => {
-    if (counts[r.category] != null) counts[r.category]++;
-  });
-
-  const tiles = EXERCISE_CATEGORIES.map(cat => [CATEGORY_LABELS[cat], counts[cat]]);
-  tiles.push(['Total', rows.length]);
-
-  document.getElementById('eCounts').innerHTML = tiles.map(([label, value]) => `
-    <div class="stat-chip"><span>${value}</span>${label}</div>
-  `).join('');
 }
 
 function toggleExerciseSection(key) {

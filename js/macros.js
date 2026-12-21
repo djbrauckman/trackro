@@ -1,7 +1,7 @@
 /**
  * macros.js
  * Logic for macros.html: log entries, today-vs-target progress bars,
- * 7-day averages, history search, common foods dictionary.
+ * history search, common foods dictionary.
  * Calorie/macro trend charts live on the dashboard only (index.html).
  */
 let commonFoods = [];
@@ -392,21 +392,7 @@ async function loadMacroData() {
   macroRows = recent;
 
   renderTodayProgress(recent, targets);
-  renderMacroAverages(recent);
   renderMacroHistory(recent);
-}
-
-function renderMacroAverages(rows) {
-  const avg = trailingMacroAverage(rows, 7);
-  const tiles = [
-    ['Calories', Math.round(avg.calories)],
-    ['Protein', `${round1(avg.protein_g)}g`],
-    ['Carbs', `${round1(avg.carbs_g)}g`],
-    ['Fat', `${round1(avg.fat_g)}g`],
-  ];
-  document.getElementById('mMacroAvg').innerHTML = tiles.map(([label, value]) => `
-    <div class="stat-chip"><span>${value}</span>${label}</div>
-  `).join('');
 }
 
 function renderTodayProgress(rows, targets) {
