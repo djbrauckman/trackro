@@ -93,7 +93,7 @@ Trackro is a PWA — on your phone, open the deployed site and use "Add to Home 
 - **Dashboard** (`index.html`) — overview: weight trend, today's macros vs targets, weekly exercise volume.
 - **Weight** (`weight.html`) — log body weight, see trend + history.
 - **Exercise** (`exercise.html`) — log workouts (cardio/lifting/core), see weekly session volume + history.
-- **Running progress** (`running.html`) — daily miles from cardio entries for each month of the current year, with a pace trend line and each month's total miles and average pace.
+- **Running progress** (`running.html`) — daily miles from cardio entries for each month of the current year, with a pace line and each month's total miles and average pace.
 - **Macros** (`macros.html`) — log food/macros per meal, see today vs targets + calorie trend + history.
 - **Recipes** (`recipes.html`) — set allergies, proteins, nutrition goals and notes, then generate recipes on demand or have them emailed on chosen days.
 - **Goals** (`goals.html`) — set target weight, daily intake targets used by the progress bars, and the milestone (title, dates, target miles) tracked by the dashboard wheel.

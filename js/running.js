@@ -1,10 +1,10 @@
 /**
  * running.js
  * Logic for running.html: one card per month of the current calendar year, up
- * to this month, with daily miles as bars and the month's pace trend as a line.
+ * to this month, with daily miles as bars and daily pace as a line.
  */
-const RUN_BAR_COLOR = '#0F7A6E';
-const RUN_PACE_COLOR = '#A86300';
+const RUN_BAR_COLOR = '#7C3AED';
+const RUN_PACE_COLOR = '#F07C1E';
 let runChartInstances = [];
 
 document.addEventListener('trackro:signed-in', () => {
@@ -103,29 +103,14 @@ function renderRunMonthChart(month, runs) {
   });
   const pace = paceMiles.map((d, i) => (d ? paceTime[i] / d : null));
 
-  // Least-squares line through the month's daily paces, drawn from the first
-  // run day to the last.
-  const points = pace.map((p, i) => [i, p]).filter(([, p]) => p != null);
-  const trend = Array(daysInMonth).fill(null);
-  if (points.length >= 2) {
-    const n = points.length;
-    const sx = points.reduce((s, [x]) => s + x, 0), sy = points.reduce((s, [, v]) => s + v, 0);
-    const sxx = points.reduce((s, [x]) => s + x * x, 0), sxy = points.reduce((s, [x, v]) => s + x * v, 0);
-    const slope = (n * sxy - sx * sy) / (n * sxx - sx * sx);
-    const intercept = (sy - slope * sx) / n;
-    const first = points[0][0], last = points[n - 1][0];
-    trend[first] = intercept + slope * first;
-    trend[last] = intercept + slope * last;
-  }
-
   const ctx = document.getElementById(`runChart-${month}`).getContext('2d');
   return new Chart(ctx, {
     data: {
       labels,
       datasets: [
-        { type: 'bar', label: 'Miles', data: miles, backgroundColor: RUN_BAR_COLOR, borderRadius: 3, yAxisID: 'y', order: 2 },
-        { type: 'line', label: 'Pace', data: pace, yAxisID: 'pace', showLine: false, pointRadius: 3, pointBackgroundColor: RUN_PACE_COLOR, borderColor: RUN_PACE_COLOR, order: 1 },
-        { type: 'line', label: 'Pace trend', data: trend, yAxisID: 'pace', spanGaps: true, borderColor: RUN_PACE_COLOR, borderDash: [6, 4], borderWidth: 2, pointRadius: 0, order: 0 },
+        { type: 'bar', label: 'Miles', data: miles, backgroundColor: RUN_BAR_COLOR, borderRadius: 3, yAxisID: 'y', order: 1 },
+        // spanGaps joins run days across the days without a run.
+        { type: 'line', label: 'Pace', data: pace, yAxisID: 'pace', spanGaps: true, borderColor: RUN_PACE_COLOR, backgroundColor: RUN_PACE_COLOR, borderWidth: 2, pointRadius: 2, tension: 0.2, order: 0 },
       ],
     },
     options: {
@@ -135,7 +120,7 @@ function renderRunMonthChart(month, runs) {
       plugins: {
         legend: { labels: { boxWidth: 12, font: { size: 11 } } },
         tooltip: {
-          filter: item => item.raw != null && item.dataset.label !== 'Pace trend',
+          filter: item => item.raw != null,
           callbacks: {
             label: item => item.dataset.yAxisID === 'pace'
               ? `Pace: ${formatPace(item.raw)}/mi`
