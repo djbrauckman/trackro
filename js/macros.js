@@ -21,9 +21,23 @@ document.addEventListener('trackro:signed-in', () => {
   document.getElementById('mAddIngredient').addEventListener('click', addIngredientRow);
   document.getElementById('mClearIngredients').addEventListener('click', clearMacroIngredients);
   document.getElementById('mIngredients').addEventListener('click', (e) => {
-    if (e.target.classList.contains('ing-remove')) {
-      removeIngredientRow(e.target.closest('.repeatable-row'));
+    const row = e.target.closest('.repeatable-row');
+    if (e.target.classList.contains('ing-remove')) removeIngredientRow(row);
+    if (e.target.classList.contains('ing-search')) searchFoodForRow(row);
+    if (e.target.classList.contains('ing-save')) saveRowToCommonFoods(row, e.target);
+    const pick = e.target.closest('.food-result');
+    if (pick) applyFoodResult(row, Number(pick.dataset.index));
+    if (e.target.classList.contains('food-results-close')) row.querySelector('.food-results').innerHTML = '';
+  });
+  document.getElementById('mIngredients').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.classList.contains('ing-food')) {
+      e.preventDefault();
+      searchFoodForRow(e.target.closest('.repeatable-row'));
     }
+  });
+  document.getElementById('mIngredients').addEventListener('input', (e) => {
+    // A typed name no longer matches the picked food's unit note.
+    if (e.target.classList.contains('ing-food')) e.target.closest('.repeatable-row').querySelector('.ing-unit').textContent = '';
   });
   document.getElementById('mIngredients').addEventListener('change', (e) => {
     if (e.target.classList.contains('ing-food')) {
@@ -46,18 +60,26 @@ function ingredientRowEl() {
   div.innerHTML = `
     <div class="repeatable-row-head">
       <span>Ingredient</span>
-      <button type="button" class="btn-danger ing-remove">Remove</button>
+      <div class="row-actions">
+        <button type="button" class="btn-tiny ing-save">Save to common foods</button>
+        <button type="button" class="btn-danger ing-remove">Remove</button>
+      </div>
     </div>
     <div class="input-row-food">
       <div>
         <div class="label">Food</div>
-        <input type="text" class="ing-food" list="commonFoodsList" placeholder="e.g. Egg (per egg)" />
+        <div class="food-search-row">
+          <input type="text" class="ing-food" list="commonFoodsList" placeholder="e.g. Egg (per egg)" />
+          <button type="button" class="btn-secondary ing-search" title="Search the USDA food database">Search</button>
+        </div>
       </div>
       <div>
         <div class="label">Qty</div>
         <input type="number" class="ing-qty" step="any" min="0" value="1" />
       </div>
     </div>
+    <div class="food-results"></div>
+    <div class="cell-note ing-unit"></div>
     <div class="input-row-3">
       <div>
         <div class="label">Calories</div>
@@ -120,6 +142,93 @@ function autofillIngredientRow(foodInput) {
   row.querySelector('.ing-fat').value = match.fat_g;
 }
 
+// ── USDA food search ──
+// Results are kept on the row so a click can fill it without another request.
+async function searchFoodForRow(row) {
+  const query = row.querySelector('.ing-food').value.trim();
+  const box = row.querySelector('.food-results');
+  if (query.length < 2) {
+    box.innerHTML = '<div class="empty-note">Type a food name, then search.</div>';
+    return;
+  }
+  box.innerHTML = '<div class="empty-note">Searching...</div>';
+
+  try {
+    const { data } = await supabaseClient.auth.getSession();
+    const response = await fetch(`/api/food-search?q=${encodeURIComponent(query)}`, {
+      headers: { Authorization: `Bearer ${data.session?.access_token}` },
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Couldn't search foods. Try again.");
+    row.foodResults = result.results;
+  } catch (err) {
+    box.innerHTML = `<div class="empty-note">${escapeHtml(err.message === 'Failed to fetch' ? "Couldn't reach the server. Check your connection." : err.message)}</div>`;
+    return;
+  }
+
+  const macroText = p => `${Math.round(p.calories)} cal · ${round1(p.protein_g)}p / ${round1(p.carbs_g)}c / ${round1(p.fat_g)}f`;
+  const items = row.foodResults.map((f, i) => {
+    const per = f.basis === 'serving' ? f.per : Object.fromEntries(Object.entries(f.per).map(([k, v]) => [k, v * 100]));
+    return `
+      <button type="button" class="food-result" data-index="${i}">
+        <span class="food-result-name">${escapeHtml(f.name)}${f.brand ? ` <span class="food-result-brand">${escapeHtml(f.brand)}</span>` : ''}</span>
+        <span class="food-result-macros">${f.basis === 'serving' ? `per serving (${escapeHtml(f.serving)})` : 'per 100 g'}: ${macroText(per)}</span>
+      </button>`;
+  }).join('');
+
+  box.innerHTML = `
+    ${items || '<div class="empty-note">No matches. Try fewer or different words.</div>'}
+    <div class="food-results-foot">
+      <span>Data: USDA FoodData Central</span>
+      <button type="button" class="btn-tiny food-results-close">Close</button>
+    </div>`;
+}
+
+function applyFoodResult(row, index) {
+  const f = row.foodResults?.[index];
+  if (!f) return;
+  const name = f.brand ? `${f.name} (${f.brand})` : f.name;
+  row.querySelector('.ing-food').value = f.basis === 'serving' ? `${name}, per serving` : `${name}, per g`;
+  row.querySelector('.ing-qty').value = f.basis === 'serving' ? 1 : 100;
+  row.querySelector('.ing-cal').value = f.per.calories;
+  row.querySelector('.ing-protein').value = f.per.protein_g;
+  row.querySelector('.ing-carbs').value = f.per.carbs_g;
+  row.querySelector('.ing-fat').value = f.per.fat_g;
+  row.querySelector('.ing-unit').textContent = f.basis === 'serving'
+    ? `Macros are per serving (${f.serving}). Qty = number of servings.`
+    : 'Macros are per gram. Set Qty to the amount in grams.';
+  row.querySelector('.food-results').innerHTML = '';
+}
+
+// Saves a row's per-unit values under its name, so it autocompletes next time.
+async function saveRowToCommonFoods(row, button) {
+  const name = row.querySelector('.ing-food').value.trim();
+  const errorEl = document.getElementById('mError');
+  if (!name) {
+    errorEl.textContent = 'Enter a food name before saving it.';
+    return;
+  }
+  const num = sel => {
+    const v = row.querySelector(sel).value;
+    return v === '' ? 0 : parseFloat(v);
+  };
+  const { error } = await supabaseClient.from('common_foods').upsert({
+    name,
+    calories: num('.ing-cal'),
+    protein_g: num('.ing-protein'),
+    carbs_g: num('.ing-carbs'),
+    fat_g: num('.ing-fat'),
+  }, { onConflict: 'user_id,name' });
+  if (error) {
+    errorEl.textContent = error.message;
+    return;
+  }
+  errorEl.textContent = '';
+  button.textContent = 'Saved';
+  setTimeout(() => { button.textContent = 'Save to common foods'; }, 2000);
+  loadCommonFoods();
+}
+
 async function submitMacro() {
   const errorEl = document.getElementById('mError');
   errorEl.textContent = '';
@@ -154,11 +263,12 @@ async function submitMacro() {
     return;
   }
 
+  // Round away floating-point noise from qty × per-unit values (e.g. 180.20000000000002).
   const entry = {
     logged_at,
     meal_name,
     food_name: names.join(' + '),
-    ...totals,
+    ...Object.fromEntries(Object.entries(totals).map(([k, v]) => [k, round1(v)])),
   };
 
   const { error } = editingMacroId

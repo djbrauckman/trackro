@@ -351,6 +351,24 @@ table.history-table tr:last-child td { border-bottom: none; }
 .recipe ul, .recipe ol { padding-left: 20px; margin-bottom: 14px; }
 .recipe li { margin-bottom: 4px; }
 
+/* ── USDA food search (Macros page) ── */
+.food-search-row { display: flex; gap: 8px; }
+.food-search-row input { flex: 1; min-width: 0; }
+.food-results { margin: -6px 0 12px; }
+.food-results:empty { display: none; }
+.food-result {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 8px 10px; margin-bottom: 6px; font-family: 'DM Sans', sans-serif; color: var(--text);
+}
+.food-result:hover { border-color: var(--teal); }
+.food-result-name { display: block; font-size: 13px; font-weight: 500; }
+.food-result-brand { font-weight: 400; color: var(--text-muted); }
+.food-result-macros { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.food-results-foot { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-faint); }
+.ing-unit { margin: -8px 0 14px; }
+.ing-unit:empty { display: none; }
+
 /* ── Running progress ── */
 .run-month h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .run-month .stat-bar { margin-bottom: 12px; }

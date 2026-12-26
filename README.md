@@ -84,6 +84,10 @@ The Recipes page needs the app hosted on Vercel: two small functions in `api/` c
 
 Each user can generate 10 lists per 24 hours. To send through another provider, also set `SMTP_HOST` and `SMTP_PORT`.
 
+## Food search (optional)
+
+The Macros page can search the [USDA FoodData Central](https://fdc.nal.usda.gov/) database (public domain) through `api/food-search.mjs`. Get a free key at [api.data.gov/signup](https://api.data.gov/signup) and add it in Vercel as `FDC_API_KEY`, next to `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from the Recipes section. The key allows 1,000 USDA requests an hour, and each search uses two.
+
 ## Install to your home screen
 
 Trackro is a PWA — on your phone, open the deployed site and use "Add to Home Screen" (iOS Safari) or the install prompt (Android Chrome) to get an app icon and a standalone window without browser chrome. `manifest.json` and `sw.js` (a minimal service worker that caches the static shell for offline/flaky-connection boot) are already wired up on every page.
@@ -94,6 +98,6 @@ Trackro is a PWA — on your phone, open the deployed site and use "Add to Home 
 - **Weight** (`weight.html`) — log body weight, see trend + history.
 - **Exercise** (`exercise.html`) — log workouts (cardio/lifting/core), see weekly session volume + history.
 - **Running progress** (`running.html`) — daily miles from cardio entries for each month of the current year, with a pace line and each month's total miles and average pace.
-- **Macros** (`macros.html`) — log food/macros per meal, see today vs targets + calorie trend + history.
+- **Macros** (`macros.html`) — log food/macros per meal (search the USDA food database or enter them yourself), see today vs targets + calorie trend + history.
 - **Recipes** (`recipes.html`) — set allergies, proteins, nutrition goals and notes, then generate recipes on demand or have them emailed on chosen days.
 - **Goals** (`goals.html`) — set target weight, daily intake targets used by the progress bars, and the milestone (title, dates, target miles) tracked by the dashboard wheel.
