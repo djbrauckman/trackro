@@ -46,7 +46,7 @@ body {
 /* ── Nav ── */
 .nav-link {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 7px 16px;
+  padding: 7px 12px;
   border-radius: var(--radius-md);
   font-size: 13px; font-weight: 500;
   text-decoration: none;
@@ -350,6 +350,11 @@ table.history-table tr:last-child td { border-bottom: none; }
 .recipe p { margin: 10px 0; }
 .recipe ul, .recipe ol { padding-left: 20px; margin-bottom: 14px; }
 .recipe li { margin-bottom: 4px; }
+
+/* ── Running progress ── */
+.run-month h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.run-month .stat-bar { margin-bottom: 12px; }
+.run-month .chart-wrap { height: 200px; }
 
 /* ── Dividers ── */
 hr { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }

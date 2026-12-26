@@ -4,11 +4,12 @@
  * offline/on a flaky connection. Supabase/CDN requests are left untouched —
  * this is not an offline-data cache, just an offline-shell cache.
  */
-const CACHE_NAME = 'trackro-shell-v7';
+const CACHE_NAME = 'trackro-shell-v8';
 const SHELL_FILES = [
   'index.html',
   'weight.html',
   'exercise.html',
+  'running.html',
   'macros.html',
   'recipes.html',
   'goals.html',
@@ -22,6 +23,7 @@ const SHELL_FILES = [
   'js/dashboard.js',
   'js/weight.js',
   'js/exercise.js',
+  'js/running.js',
   'js/macros.js',
   'js/recipes.js',
   'js/goals.js',
