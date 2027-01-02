@@ -16,6 +16,9 @@ const POLL_MS = 4000;
 const PENDING_LIMIT_MS = 5.5 * 60 * 1000;
 
 let recipePollTimer = null;
+let recipeListsById = {};
+// Read by macros.js to prefill an entry from a recipe's "Track" button.
+const RECIPE_PREFILL_KEY = 'trackro_recipe_prefill';
 let settingsLoaded = false;
 
 document.addEventListener('trackro:signed-in', async () => {
@@ -35,6 +38,10 @@ document.addEventListener('trackro:signed-in', async () => {
     if (await saveRecipeSettings()) showRecipeMessage('Saved.');
   });
   document.getElementById('rGenerate').addEventListener('click', generateRecipes);
+  document.getElementById('rLists').addEventListener('click', (e) => {
+    const button = e.target.closest('.recipe-track');
+    if (button) trackRecipe(button.dataset.list, Number(button.dataset.index));
+  });
 
   const { data } = await supabaseClient.auth.getSession();
   document.getElementById('rUserEmail').textContent = data.session?.user.email || 'your email';
@@ -160,6 +167,7 @@ async function loadRecipeLists() {
     return;
   }
 
+  recipeListsById = Object.fromEntries(data.map(l => [l.id, l]));
   const isPending = l => l.status === 'pending' && Date.now() - new Date(l.created_at) < PENDING_LIMIT_MS;
   const pending = data.some(isPending);
   if (pending) recipePollTimer = setTimeout(loadRecipeLists, POLL_MS);
@@ -176,6 +184,26 @@ async function loadRecipeLists() {
   }).join('') || '<div class="empty-note">No recipes yet. Choose your options above, then generate a list.</div>';
 }
 
+// Lists made before serving weights were added have no serving_grams.
+function servingText(r) {
+  return r.serving_grams ? `${r.serving_grams} g serving` : 'serving';
+}
+
+// Opens the Macros page with one serving of this recipe filled in.
+function trackRecipe(listId, index) {
+  const r = recipeListsById[listId]?.recipes?.[index];
+  if (!r) return;
+  sessionStorage.setItem(RECIPE_PREFILL_KEY, JSON.stringify({
+    food_name: `${r.title}, per ${servingText(r)}`,
+    serving_grams: r.serving_grams || null,
+    calories: r.calories,
+    protein_g: r.protein_g,
+    carbs_g: r.carbs_g,
+    fat_g: r.fat_g,
+  }));
+  window.location.href = 'macros.html';
+}
+
 function recipeListHtml(list, isOpen) {
   const when = new Date(list.created_at).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   if (list.status !== 'done') return `<div class="empty-note">${when}: this list couldn't be generated. Try again.</div>`;
@@ -190,9 +218,10 @@ function recipeListHtml(list, isOpen) {
     return `
       <details class="recipe" data-key="${key}"${isOpen(key) ? ' open' : ''}>
         <summary>${escapeHtml(r.title)}
-          <div class="cell-note">${r.total_minutes} min · ${r.calories} cal · ${r.protein_g}p / ${r.carbs_g}c / ${r.fat_g}f per serving</div>
+          <div class="cell-note">${r.total_minutes} min · ${r.calories} cal · ${r.protein_g}p / ${r.carbs_g}c / ${r.fat_g}f per ${servingText(r)}</div>
         </summary>
-        <p>${escapeHtml(r.summary)} Serves ${r.servings}.</p>
+        <p>${escapeHtml(r.summary)} Serves ${r.servings}${r.serving_grams ? ` (about ${r.serving_grams} g each)` : ''}.</p>
+        <button type="button" class="btn-secondary recipe-track" data-list="${list.id}" data-index="${i}">Track</button>
         ${r.swaps.length ? `<p><b>Swaps:</b> ${escapeHtml(r.swaps.join('; '))}</p>` : ''}
         <div class="label">Ingredients</div><ul>${items(r.ingredients)}</ul>
         <div class="label">Steps</div><ol>${items(r.steps)}</ol>

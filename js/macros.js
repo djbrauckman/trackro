@@ -50,6 +50,7 @@ document.addEventListener('trackro:signed-in', () => {
     renderMacroHistory(macroRows);
   });
 
+  applyRecipePrefill();
   loadMacroData();
   loadCommonFoods();
 });
@@ -140,6 +141,28 @@ function autofillIngredientRow(foodInput) {
   row.querySelector('.ing-protein').value = match.protein_g;
   row.querySelector('.ing-carbs').value = match.carbs_g;
   row.querySelector('.ing-fat').value = match.fat_g;
+}
+
+// Fills the first ingredient row from a recipe's "Track" button (see RECIPE_PREFILL_KEY in recipes.js).
+function applyRecipePrefill() {
+  const saved = sessionStorage.getItem('trackro_recipe_prefill');
+  if (!saved) return;
+  sessionStorage.removeItem('trackro_recipe_prefill');
+  let r;
+  try {
+    r = JSON.parse(saved);
+  } catch {
+    return;
+  }
+  const row = document.querySelector('#mIngredients .repeatable-row');
+  row.querySelector('.ing-food').value = r.food_name;
+  row.querySelector('.ing-qty').value = 1;
+  row.querySelector('.ing-cal').value = r.calories;
+  row.querySelector('.ing-protein').value = r.protein_g;
+  row.querySelector('.ing-carbs').value = r.carbs_g;
+  row.querySelector('.ing-fat').value = r.fat_g;
+  row.querySelector('.ing-unit').textContent =
+    `From your recipe: macros are per serving${r.serving_grams ? ` (about ${r.serving_grams} g)` : ''}. Qty = number of servings. Pick the meal, then Save entry.`;
 }
 
 // ── USDA food search ──
