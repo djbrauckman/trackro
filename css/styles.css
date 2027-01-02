@@ -431,3 +431,9 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
   .card { padding: 1.25rem; }
   body { padding: 1.5rem 0.9rem 3rem; }
 }
+
+/* ── Drinks subtotal (Macros page) ── */
+.drinks-summary { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text); }
+.drinks-summary:empty { display: none; }
+.drinks-summary-label { font-weight: 600; margin-right: 4px; }
+.drinks-summary-note { color: var(--text-muted); }

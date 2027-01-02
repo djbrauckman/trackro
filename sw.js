@@ -4,7 +4,7 @@
  * offline/on a flaky connection. Supabase/CDN requests are left untouched —
  * this is not an offline-data cache, just an offline-shell cache.
  */
-const CACHE_NAME = 'trackro-shell-v12';
+const CACHE_NAME = 'trackro-shell-v13';
 const SHELL_FILES = [
   'index.html',
   'weight.html',

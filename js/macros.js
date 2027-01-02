@@ -525,7 +525,28 @@ async function loadMacroData() {
   macroRows = recent;
 
   renderMacroBars('mToday', recent, targets);
+  renderTodayDrinks(recent);
   renderMacroHistory(recent);
+}
+
+const DRINKS_MEAL = 'Drinks';
+
+function drinkTotals(rows) {
+  return rows.filter(r => r.meal_name === DRINKS_MEAL).reduce((acc, r) => ({
+    count: acc.count + 1,
+    calories: acc.calories + Number(r.calories || 0),
+    protein_g: acc.protein_g + Number(r.protein_g || 0),
+    carbs_g: acc.carbs_g + Number(r.carbs_g || 0),
+    fat_g: acc.fat_g + Number(r.fat_g || 0),
+  }), { count: 0, calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 });
+}
+
+// Drinks count toward the daily totals above; this line breaks them out.
+function renderTodayDrinks(rows) {
+  const d = drinkTotals(rows.filter(r => r.logged_at === todayISO()));
+  document.getElementById('mTodayDrinks').innerHTML = d.count
+    ? `<span class="drinks-summary-label">Drinks</span> ${d.count} · ${round1(d.calories)} cal · ${round1(d.protein_g)}p / ${round1(d.carbs_g)}c / ${round1(d.fat_g)}f <span class="drinks-summary-note">(included above)</span>`
+    : '<span class="drinks-summary-label">Drinks</span> none logged today';
 }
 
 const MACRO_DAYS_PAGE_SIZE = 7;
@@ -564,6 +585,8 @@ function renderMacroHistory(rows) {
   const dayHtml = visibleDays.map(day => {
     const dayRows = byDay[day];
     const dayCalories = dayRows.reduce((sum, r) => sum + Number(r.calories || 0), 0);
+    const dayDrinks = drinkTotals(dayRows);
+    const drinksMeta = dayDrinks.count ? ` · ${round1(dayDrinks.calories)} cal drinks` : '';
     const isOpen = openMacroDays.has(day);
 
     const rowsHtml = dayRows.map(r => `
@@ -586,7 +609,7 @@ function renderMacroHistory(rows) {
       <div class="history-subhead-row" onclick="toggleMacroDay('${day}')">
         <h3 class="history-subhead">
           <span class="collapsible-chevron${isOpen ? ' open' : ''}">${ICON_CHEVRON}</span>
-          ${formatDateShort(day)} <span class="history-subhead-meta">(${dayRows.length} · ${dayCalories} cal)</span>
+          ${formatDateShort(day)} <span class="history-subhead-meta">(${dayRows.length} · ${dayCalories} cal${drinksMeta})</span>
         </h3>
       </div>
       <div class="collapsible-body${isOpen ? ' open' : ''}">
