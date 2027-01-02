@@ -28,12 +28,52 @@ const NAV_LINKS = [
   { key: 'goals',     label: 'Targets',   href: 'goals.html' },
 ];
 
+const NAV_CHEVRON = `<svg ${NAV_ICON_ATTRS}><polyline points="6 9 12 15 18 9"/></svg>`;
+const NAV_CHECK = `<svg ${NAV_ICON_ATTRS}><polyline points="20 6 9 17 4 12"/></svg>`;
+
 function initNav(activePage) {
   const nav = document.getElementById('main-nav');
   if (!nav) return;
 
-  nav.innerHTML = NAV_LINKS.map(link => {
-    const isActive = link.key === activePage;
-    return `<a href="${link.href}" class="nav-link ${isActive ? 'nav-link--active' : ''}"><span class="nav-icon">${NAV_ICONS[link.key]}</span>${link.label}</a>`;
-  }).join('');
+  const current = NAV_LINKS.find(link => link.key === activePage) || NAV_LINKS[0];
+
+  nav.classList.add('nav-menu');
+  nav.innerHTML = `
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="nav-dropdown">
+      <span class="nav-icon">${NAV_ICONS[current.key]}</span>
+      <span class="nav-toggle-label">${current.label}</span>
+      <span class="nav-chevron">${NAV_CHEVRON}</span>
+    </button>
+    <div class="nav-dropdown" id="nav-dropdown" hidden>
+      ${NAV_LINKS.map(link => {
+        const isActive = link.key === current.key;
+        return `<a href="${link.href}" class="nav-link ${isActive ? 'nav-link--active' : ''}"${isActive ? ' aria-current="page"' : ''}><span class="nav-icon">${NAV_ICONS[link.key]}</span><span class="nav-link-label">${link.label}</span>${isActive ? `<span class="nav-check">${NAV_CHECK}</span>` : ''}</a>`;
+      }).join('')}
+    </div>`;
+
+  const toggle = nav.querySelector('#nav-toggle');
+  const menu = nav.querySelector('#nav-dropdown');
+
+  function setOpen(open) {
+    menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('nav-menu--open', open);
+  }
+
+  toggle.addEventListener('click', e => {
+    e.stopPropagation();
+    setOpen(menu.hidden);
+  });
+  document.addEventListener('click', e => {
+    if (!menu.hidden && !nav.contains(e.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !menu.hidden) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  menu.addEventListener('click', e => {
+    if (e.target.closest('a')) setOpen(false);
+  });
 }
